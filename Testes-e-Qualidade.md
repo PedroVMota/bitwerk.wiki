@@ -13,15 +13,15 @@
 
 ## Testes por *crate*
 
-O *workspace* tem ≈187 testes (`#[test]`), dos quais 5 são `#[ignore]` (medições). Com `cargo test --workspace` correm **≈182**.
+O *workspace* tem 215 testes (`#[test]`), dos quais 5 são `#[ignore]` (medições). Com `cargo test --workspace` correm **210** (210 passam, 5 ignorados).
 
 | *Crate* | Testes | Ignorados | Principais ficheiros |
 |---|---|---|---|
 | `bw-core` | 21 | 0 | `tests/wiring.rs` (junções, limpeza, validação ao juntar redes, *rubber-banding*, determinismo do *replay*); testes unitários de `circuit`, `component`, `memenc`, `note`, `wiring` |
-| `bw-sim` | 78 | 1 | `tests/sim.rs` (motor, *thread* do simulador, flip-flops, memória, barramentos, *step*), `components.rs` (componentes do formato 5, modos de avaliação), `macros.rs` (achatamento, aninhamento, limites, edições de definições, erros com caminho, vista interior), `library.rs` (gerador e comportamento de todas as peças incluídas), `dwm.rs` (circuitos importados do Digital Works) |
-| `bw-io` | 43 | 0 | Testes unitários do formato e migrações (*fixtures* v1–v4), `.map`, biblioteca, *datasheets*, mutações; `tests/dwm.rs` (importação, deduplicação, *templates*, mapas, fluxos hostis, mutações); `tests/dwm_corpus.rs` |
+| `bw-sim` | 91 | 1 | `tests/sim.rs` (motor, *thread* do simulador, flip-flops, memória, barramentos, *step*), `components.rs` (componentes do formato 5, modos de avaliação), `macros.rs` (achatamento, aninhamento, limites, edições de definições, erros com caminho, vista interior), `library.rs` (gerador e comportamento de todas as peças incluídas), `dwm.rs` (circuitos importados do Digital Works, também depois de exportados e reimportados), `dwm_export.rs` (comportamento igual depois da exportação: *fixtures*, exemplos, cada tipo em cada rotação, circuitos e macros aleatórios) |
+| `bw-io` | 56 | 0 | Testes unitários do formato e migrações (*fixtures* v1–v4), `.map`, biblioteca, *datasheets*, mutações; `tests/dwm.rs` (importação, deduplicação, *templates*, mapas, fluxos hostis, mutações); `tests/dwm_export.rs` (ida e volta estrutural, *parser* Python, circuitos aleatórios, carga, estabilidade da reexportação); `tests/dwm_corpus.rs`; testes unitários do `writer` e do `.map` binário |
 | `bw-render` | 38 | 2 | `tests/shaders.rs` (valida o WGSL *offline* com `naga`, sem GPU), `scene_incremental.rs` (cena incremental = reconstrução completa), `gpu_smoke.rs` (renderização real, incluindo a medição de `make bench`); testes de símbolos, atlas, tesselação, fonte, rasterização e câmara |
-| `bw-app` | 7 | 2 | Propriedades, janela de memória, importação; `stress.rs` (medições `stress_sim_cost` e `stress_macros_cost`) |
+| `bw-app` | 9 | 2 | Propriedades, janela de memória (também o `.map` binário), importação, exportação (`--export-dwm`, caminhos `.dwm`); `stress.rs` (medições `stress_sim_cost` e `stress_macros_cost`) |
 
 ### Testes ignorados (medições)
 
@@ -38,7 +38,7 @@ Os testes de GPU precisam de um adaptador Metal (correm num Mac).
 
 | Variável | Uso |
 |---|---|
-| `BITWERK_DWM_CORPUS=<pasta>` | `cargo test --release -p bw-io --test dwm_corpus -- --nocapture` importa todos os `.dwm` da pasta, grava e reabre cada um. Sem a variável, o teste passa sem fazer nada. Resultado com o pacote oficial: **495/495**. |
+| `BITWERK_DWM_CORPUS=<pasta>` | `cargo test --release -p bw-io --test dwm_corpus -- --nocapture` importa todos os `.dwm` da pasta, grava e reabre cada um, e (`whole_corpus_round_trips_through_export`) exporta, reimporta e volta a exportar cada um. Sem a variável, os testes passam sem fazer nada. Resultados com o pacote oficial: **495/495** importam; **495/495** fazem a ida e volta pela exportação com a mesma estrutura e reexportam byte a byte iguais; **437/437** macros exportam como macros. |
 | `BITWERK_REGEN_LIBRARY=1` | `cargo test -p bw-sim --test library` regenera `crates/bw-io/library/*.bwmacro` e `examples/macros-demo.bitwerk`. Sem a variável, o teste **falha** se os ficheiros incluídos divergirem do gerador. |
 
 ## O que os testes garantem (exemplos)
@@ -49,14 +49,15 @@ Os testes de GPU precisam de um adaptador Metal (correm num Mac).
 - **Step:** um flip-flop por flanco ascendente muda num passo de meio ciclo sim e no seguinte não.
 - **Exemplos:** `flipflops-memory` conta 0, 1, …, 15, 0; *Create Macro from Selection* aplicado aos exemplos não muda o comportamento.
 - **Biblioteca:** tabelas de verdade completas e sequências de relógio para todas as peças.
-- **Digital Works:** XOR com NAND, igualdade de 4 bits (256 combinações), JK master-slave com portas (só no modo sequencial), contador em 7 segmentos, *bus contention*, 74HC00/74/76/125 em DIL.
+- **Digital Works (importação):** XOR com NAND, igualdade de 4 bits (256 combinações), JK master-slave com portas (só no modo sequencial), contador em 7 segmentos, *bus contention*, 74HC00/74/76/125 em DIL.
+- **Digital Works (exportação):** os mesmos circuitos, exportados e reimportados, comportam-se da mesma forma (simulação lado a lado); as 13 *fixtures* e os 5 exemplos mantêm componentes e redes; reexportar dá o mesmo ficheiro byte a byte; o *parser* Python `tools/dwm_parse.py` lê todas as exportações (se houver `python3`); o `writer` reescreve o mapa `low1.map` byte a byte. Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
 - **Robustez:** mutações determinísticas e fluxos hostis nunca dão pânico (ver [[Segurança|Seguranca]]).
 
 ## *Fuzzing*
 
 ```sh
 cargo install --locked cargo-fuzz
-make fuzz        # load_project, load_memory_map, load_macro, load_dwm — 5 min cada (nightly)
+make fuzz        # load_project, load_memory_map, load_macro, load_dwm, roundtrip_dwm — 5 min cada (nightly)
 ```
 
-Os artefactos e o *corpus* gerados (`fuzz/corpus`, `fuzz/artifacts`) estão no `.gitignore`.
+O alvo `roundtrip_dwm` (exportação) só foi compilado até agora (`make fuzz-check`). Os artefactos e o *corpus* gerados (`fuzz/corpus`, `fuzz/artifacts`) estão no `.gitignore`.

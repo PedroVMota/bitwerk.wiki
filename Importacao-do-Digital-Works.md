@@ -1,8 +1,8 @@
 # Importação do Digital Works
 
-O bitwerk importa circuitos (`.dwm`), *templates* (`.dwt`) e mapas de memória (`.map`) do **Digital Works 3.0.5**. O formato `.dwm` foi reconstruído lendo o executável do Digital Works como **dados** (nada foi executado) e verificado em todos os ficheiros do pacote oficial. A documentação do formato está no repositório:
+O bitwerk importa circuitos (`.dwm`), *templates* (`.dwt`) e mapas de memória (`.map`) do **Digital Works 3.0.5**. O formato `.dwm` foi reconstruído lendo o executável do Digital Works como **dados** (nada foi executado) e verificado em todos os ficheiros do pacote oficial. O caminho inverso (gravar `.dwm` e `.map` binários) está em [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]]. A documentação do formato está no repositório:
 
-- [`docs/dwm/DWM-FORMAT.md`](../blob/main/docs/dwm/DWM-FORMAT.md) — formato `.dwm` / `.dwt` / `.map`;
+- [`docs/dwm/DWM-FORMAT.md`](../blob/main/docs/dwm/DWM-FORMAT.md) — formato `.dwm` / `.dwt` / `.map` (a secção 12 tem as notas do exportador);
 - [`docs/dwm/coverage.md`](../blob/main/docs/dwm/coverage.md) — estatísticas de classes e campos nos 503 ficheiros do pacote e o que o bitwerk faz com cada um;
 - `tools/dwm_parse.py` — *parser* Python de referência usado na investigação (só biblioteca padrão; não executa nada dos ficheiros).
 
@@ -23,7 +23,7 @@ O bitwerk importa circuitos (`.dwm`), *templates* (`.dwt`) e mapas de memória (
 
 ### Mapas de memória
 
-A janela Memory Contents carrega os `.map` binários do Digital Works (número mágico `0xABCD`), truncados ou completados com zeros como no original. Ver [[Memória|Memoria]].
+A janela Memory Contents carrega os `.map` binários do Digital Works (número mágico `0xABCD`), truncados ou completados com zeros como no original, e também os grava (*Save… → Digital Works map (binary)…*). Ver [[Memória|Memoria]].
 
 ## Como funciona (`crates/bw-io/src/dwm/`)
 
@@ -79,7 +79,7 @@ Para correr o teste do corpus completo (o pacote não está no repositório):
 BITWERK_DWM_CORPUS=<pasta-com-os-dwm> cargo test --release -p bw-io --test dwm_corpus -- --nocapture
 ```
 
-Sem a variável, o teste é ignorado (passa sem fazer nada).
+Sem a variável, o teste é ignorado (passa sem fazer nada). Com a mesma variável, `whole_corpus_round_trips_through_export` testa a ida e volta pela exportação (ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]]).
 
 ## Licença dos ficheiros de exemplo
 
@@ -87,4 +87,4 @@ As *fixtures* em `crates/bw-io/tests/fixtures/dwm` (≈570 KB) e as *seeds* em `
 
 ## Segurança
 
-O *parser* `.dwm` trata cada ficheiro como hostil: 64 MiB, 2M objetos, 200 mil níveis de aninhamento, 256 classes, *strings* de 1 MiB, listas de 1M itens, 1M palavras de memória (verificadas contra os bytes que faltam antes de reservar memória), coordenadas finitas, nada depois do fim. Referências verificadas pelo tipo (uma inválida conta como nula e fica no relatório), profundidade das macros limitada a 16, ciclos recusados. Há um alvo de *fuzzing* (`load_dwm`) e testes de mutação em stable. Ver [[Segurança|Seguranca]].
+O *parser* `.dwm` trata cada ficheiro como hostil: 64 MiB, 2M objetos, 200 mil níveis de aninhamento, 256 classes, *strings* de 1 MiB, listas de 1M itens, 1M palavras de memória (verificadas contra os bytes que faltam antes de reservar memória), coordenadas finitas, nada depois do fim. Referências verificadas pelo tipo (uma inválida conta como nula e fica no relatório), profundidade das macros limitada a 16, ciclos recusados. Há um alvo de *fuzzing* (`load_dwm`; a exportação tem o `roundtrip_dwm`) e testes de mutação em stable. Ver [[Segurança|Seguranca]].

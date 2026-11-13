@@ -52,7 +52,7 @@ Abre-se em *Properties → Edit contents…* (só no nível raiz, não dentro de
 - **Editar:** clicar numa célula; **Enter** grava e passa à seguinte, **Esc** ou clicar fora cancela. Um valor inválido ou mais largo do que a palavra é recusado com uma mensagem.
 - **Ao vivo:** atualiza-se enquanto a simulação corre, por um canal próprio (no máximo a cada 100 ms e só quando o conteúdo muda); a indicação *live*/*design* diz a origem. Com a janela fechada, o custo é zero: o conteúdo das memórias nunca vai nos *snapshots*.
 - **Clear…** pede confirmação ("Clear all memory contents?").
-- **Load…** e **Save…** usam ficheiros `.map`. Um mapa maior do que a memória é **truncado**, um menor é completado com zeros e as palavras mais largas são cortadas à largura da memória. A janela diz o que aconteceu e que formato foi lido.
+- **Load…** e **Save…** usam ficheiros `.map`. *Save…* é um menu com **bitwerk map (text)…** e **Digital Works map (binary)…**; os dois gravam de forma atómica. Um mapa maior do que a memória é **truncado**, um menor é completado com zeros e as palavras mais largas são cortadas à largura da memória. A janela diz o que aconteceu e que formato foi lido.
 
 ## Formatos `.map`
 
@@ -75,6 +75,8 @@ words 256                     (número de palavras, 1..=16384)
 ### `.map` do Digital Works (binário)
 
 O *Load…* lê também os `.map` binários do Digital Works, detetados pelo número mágico `0xABCD`. São truncados ou completados com zeros como no original. Ver [[Importação do Digital Works|Importacao-do-Digital-Works]].
+
+*Save… → Digital Works map (binary)…* grava neste formato: número mágico `0xABCD` e número de palavras (32 bits *little-endian* cada), seguidos de uma palavra de 32 bits por endereço (o Digital Works lê palavras de 16 bits). O mapa oficial de exemplo (`low1.map`) é reescrito byte a byte igual. O conteúdo das memórias também vai dentro de um `.dwm` exportado. Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
 
 ## No ficheiro de projeto
 

@@ -34,6 +34,14 @@ Tabela completa em [[Formato de ficheiros|Formato-de-Ficheiros]].
 
 *Parser* próprio **sem recursão** (pilha explícita) com limites: 64 MiB, 2M objetos, 200 mil níveis de aninhamento, 256 classes, *strings* de 1 MiB, listas de 1M itens, 1M palavras de memória (verificadas contra os bytes restantes **antes** de reservar memória), coordenadas finitas, nada depois do fim. Uma classe desconhecida ou um valor com a etiqueta errada é um erro limpo. As referências são verificadas pelo tipo (uma inválida conta como nula e fica no relatório). O resultado passa pela mesma validação que um projeto. O caminho do *datasheet* de uma macro importada fica só como texto e nunca é aberto.
 
+### Exportação para o Digital Works
+
+- O escritor (`dwm/writer.rs`) usa os mesmos programas de campos que o leitor, percorre o grafo com uma **pilha explícita** (sem recursão) e verifica **os limites do leitor** (objetos, classes, listas, *strings*, palavras de memória, profundidade da pilha, 64 MiB no total): o que escreve, o leitor aceita.
+- Como o Digital Works copia as macros para dentro de cada instância, o exportador conta os objetos à medida que copia: uma hierarquia que passe os **2 milhões de objetos** é recusada com erro (contra "bombas de macros" na exportação); a profundidade de macros continua limitada a 16.
+- Antes de entregar o ficheiro, o exportador **volta a lê-lo** com o leitor; um ficheiro que o bitwerk recusaria nunca é escrito.
+- A gravação é **atómica** (`.dwm` e `.map`), e a exportação corre numa *thread* própria.
+- Texto fora do Windows-1252 passa a `?` (nada é escrito fora da *code page*).
+
 ## Sem rede
 
 - Nenhuma dependência de rede.
@@ -59,7 +67,7 @@ Só ficheiros `.bwmacro` dentro de `~/Library/Application Support/bitwerk/Parts`
 
 ## *Fuzzing* e testes de mutação
 
-`fuzz/` é um *workspace* separado (não afeta o *build* principal) com quatro alvos `cargo-fuzz`:
+`fuzz/` é um *workspace* separado (não afeta o *build* principal) com cinco alvos `cargo-fuzz`:
 
 | Alvo | Entrada | Invariantes |
 |---|---|---|
@@ -67,12 +75,13 @@ Só ficheiros `.bwmacro` dentro de `~/Library/Application Support/bitwerk/Parts`
 | `load_memory_map` | → `.map` | Nunca entra em pânico; ida e volta igual. |
 | `load_macro` | → `.bwmacro` | Tabela válida e acíclica, a raiz usa todas as definições, volta a ler-se igual. |
 | `load_dwm` | → `.dwm`, `.dwt`, `.map` do Digital Works | Nunca entra em pânico; o que é aceite cumpre as invariantes e volta a ler-se depois de gravado. |
+| `roundtrip_dwm` | → leitor e exportador do Digital Works, e projetos `.bitwerk` | Qualquer *stream* que o leitor aceite é reescrito pelo `writer` e volta a ler-se como o mesmo grafo (e o mesmo cabeçalho); qualquer circuito importado de um `.dwm` ou lido de um `.bitwerk` exporta sem pânico (só pode falhar por ser grande demais), o resultado volta a importar, e o mesmo para cada macro. |
 
-As *seeds* estão em `fuzz/seeds/<alvo>` (as do `load_dwm` são *fixtures* oficiais do Digital Works, com `NOTICE`).
+As *seeds* estão em `fuzz/seeds/<alvo>` (as do `load_dwm` são *fixtures* oficiais do Digital Works, com `NOTICE`; as do `roundtrip_dwm` são três ficheiros oficiais, também com `NOTICE`, e o exemplo `half-adder.bitwerk`).
 
 ```sh
 cargo install --locked cargo-fuzz     # uma vez (precisa de nightly)
-make fuzz                             # os quatro alvos, 5 min cada
+make fuzz                             # os cinco alvos, 5 min cada
 make fuzz-check                       # só compila o crate de fuzzing (stable)
 ```
 
@@ -81,6 +90,9 @@ Como o *fuzzing* precisa de *nightly*, há também testes determinísticos em **
 - `bw-io` (`mutated_wiring_never_panics_and_accepted_files_are_valid`): ≈2100 mutações dos números da parte dos fios (ids, coordenadas, pinos) dos exemplos — nada pode dar pânico e tudo o que é aceite cumpre as invariantes do grafo e volta a ler-se igual.
 - `bw-io/tests/dwm.rs` (`mutated_fixtures_never_panic`): ≈4000 mutações de *fixtures* do Digital Works (bits trocados, etiquetas e inteiros alterados, pedaços apagados ou repetidos); as aceites são todas válidas e voltam a ler-se.
 - `hostile_streams_are_clean_errors`: corta um ficheiro em todos os tamanhos e testa classes desconhecidas, versões futuras, 300 mil níveis de aninhamento e uma memória com 2³¹ palavras.
+- `bw-io/tests/dwm_export.rs`: 120 circuitos aleatórios (todos os tipos, rotações, macros DIL) exportam sem falhar e voltam a importar.
+
+> **Nota:** o alvo `roundtrip_dwm` foi compilado (`make fuzz-check`), mas ainda não há registo de uma sessão de *fuzzing* com ele.
 
 ## Dependências (`cargo-deny`)
 

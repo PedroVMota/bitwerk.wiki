@@ -35,6 +35,9 @@ O bitwerk está **em desenvolvimento** (versão `0.1.0`). Esta página reúne as
 
 - **A velocidade do relógio não está no ficheiro** `.dwm`: os relógios e geradores importados assumem **1 Hz** (10 *ticks* por meio período a 20 *ticks*/s).
 - Não são importados: a marcação da janela *Logic History*, desenhos livres, ícones desenhados das macros e cores dos fios.
+- **A exportação para `.dwm` nunca foi testada no Digital Works real**: a confiança vem da ida e volta com o importador, do *parser* Python e da comparação estrutural com os ficheiros reais. O maior risco são as **saídas numéricas** (o formato de apresentação não existe no ficheiro).
+- A exportação perde informação: modo de simulação e nível X, velocidade dos relógios, formato das saídas numéricas, botões de pressão (passam a interruptores), nomes dos pinos das macros, texto do *datasheet*, rotação dos símbolos que o próprio Digital Works desenha; texto com várias linhas é dividido; carateres fora do Windows-1252 passam a `?`. Portas largas e variantes de flip-flops que o Digital Works não tem são reconstruídas com portas auxiliares (mesmo comportamento). Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
+- O Digital Works copia as macros para cada instância: hierarquias grandes dão ficheiros grandes e acima de 2 milhões de objetos a exportação é recusada.
 
 ### Desempenho
 
@@ -45,6 +48,7 @@ O bitwerk está **em desenvolvimento** (versão `0.1.0`). Esta página reúne as
 ### Qualidade
 
 - O `cargo deny check` (`make audit`) ainda não foi corrido. Ver [[Segurança|Seguranca]].
+- O alvo de *fuzzing* `roundtrip_dwm` (exportação) só foi compilado; ainda não correu numa sessão de *fuzzing*.
 
 ## Funcionalidades do Digital Works ainda não implementadas
 
@@ -53,7 +57,7 @@ O bitwerk está **em desenvolvimento** (versão `0.1.0`). Esta página reúne as
 | Janela **Logic History** (diagrama temporal) | Não implementada |
 | **Template Editor** (desenho de ícones de macros) | Não implementado; as macros usam caixa ou DIL |
 | **Impressão** | Não implementada |
-| Pinos / contactos bidirecionais | Não existem; aproximados na importação |
+| Pinos / contactos bidirecionais | Não existem; aproximados na importação (e, na exportação, a RAM usa *buffers* tri-state) |
 | Velocidade de relógio global | Usa-se o ritmo de *ticks*/s da barra; não é lida dos ficheiros |
 
 ## Roadmap (pendente)
@@ -66,3 +70,4 @@ Itens que decorrem das limitações acima; não há datas nem ordem definida:
 - Melhor ajuste da vista e cor dos *stubs* de entrada.
 - LOD agregado para zoom muito afastado.
 - Correr `cargo deny check` e repetir o *sweep* com janela.
+- Abrir ficheiros exportados no Digital Works real (em especial saídas numéricas) e correr o *fuzzing* do `roundtrip_dwm`.

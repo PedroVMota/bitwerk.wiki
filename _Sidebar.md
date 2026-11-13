@@ -14,6 +14,7 @@
 - [[Macros e hierarquia|Macros-e-Hierarquia]]
 - [[Parts Centre|Parts-Centre]]
 - [[Importação do Digital Works|Importacao-do-Digital-Works]]
+- [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]]
 
 **Referência técnica**
 - [[Formato de ficheiros|Formato-de-Ficheiros]]

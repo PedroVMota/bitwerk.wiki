@@ -25,6 +25,7 @@ Abre-se em *Macro → Parts Centre* (⇧⌘P), no botão da paleta, no menu de c
 |---|---|
 | *Import…* (ou *Macro → Import .bwmacro…*) | Lê um `.bwmacro` para o projeto. |
 | *Export .bwmacro…* | Grava uma definição com todas as dependências. |
+| *Export as Digital Works macro…* (propriedades da macro) | Grava uma definição como macro `.dwm` do Digital Works 3.0.5 (com perdas; ver [Exportação para o Digital Works](Exportacao-para-o-Digital-Works)). |
 | *Import Digital Works folder…* | Converte todos os `.dwm` de uma pasta para a biblioteca do utilizador. Ver [Importação do Digital Works](Importacao-do-Digital-Works). |
 
 ## Biblioteca incluída

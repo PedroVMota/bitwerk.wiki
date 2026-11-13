@@ -4,6 +4,7 @@ O executável chama-se `bitwerk` (*crate* `bw-app`). As opções são lidas no a
 
 ```sh
 bitwerk [FICHEIRO.bitwerk | FICHEIRO.dwm] [OPÇÕES]
+bitwerk FICHEIRO --export-dwm SAÍDA.dwm
 ```
 
 Com `cargo`: `cargo run --release -p bw-app -- <argumentos>`.
@@ -17,6 +18,15 @@ Com `cargo`: `cargo run --release -p bw-app -- <argumentos>`.
 | `--report` | Mostra o relatório de importação (comportamento por omissão; prevalece sobre `--no-report`). |
 | `--no-report` | Não abre a janela do relatório de importação. |
 | `--import-dw-folder PASTA` | Importa uma pasta de macros do Digital Works para a biblioteca do utilizador (abre o Parts Centre com o progresso). |
+
+## Exportar para o Digital Works
+
+| Opção | Efeito |
+|---|---|
+| `FICHEIRO --export-dwm SAÍDA.dwm` | Exporta um `.bitwerk` (ou um `.dwm` importado) para o Digital Works **sem abrir janela** e escreve o relatório no terminal. Código de saída 0 se correu bem, 1 se a leitura ou a exportação falhou, 2 sem ficheiro de entrada. A extensão `.dwm` é acrescentada à saída se faltar. As outras opções são ignoradas. |
+| `--save-as-dwm SAÍDA.dwm` | Faz o mesmo **dentro da app**, sobre o ficheiro aberto no arranque, e mostra a janela do relatório (automação, capturas). |
+
+Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
 
 ## Aspeto e navegação
 
@@ -77,6 +87,9 @@ bitwerk examples/all-components.bitwerk --style iec
 
 # Importar um circuito do Digital Works sem relatório e pô-lo a correr
 bitwerk circuito.dwm --no-report --run
+
+# Exportar um projeto para o Digital Works, sem janela
+bitwerk examples/half-adder.bitwerk --export-dwm half-adder.dwm
 
 # Medição reprodutível
 bitwerk --stress --sweep --sweep-csv frames.csv --window-pos 1260,560

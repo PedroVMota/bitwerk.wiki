@@ -1,6 +1,6 @@
 # Macros e hierarquia
 
-Uma **macro** é um circuito reutilizável com interface própria. No Digital Works, as macros embutidas eram **copiadas** para dentro de cada circuito (editar a macro não mudava as instâncias). No bitwerk as instâncias **referenciam** a definição: editar a definição atualiza todas as instâncias.
+Uma **macro** é um circuito reutilizável com interface própria. No Digital Works, as macros embutidas eram **copiadas** para dentro de cada circuito (editar a macro não mudava as instâncias); por isso, ao exportar para o Digital Works, cada instância leva uma cópia da definição. No bitwerk as instâncias **referenciam** a definição: editar a definição atualiza todas as instâncias.
 
 ## Conceitos (`bw_core::macros`)
 
@@ -43,6 +43,7 @@ Selecione uma instância, ou clique no vazio dentro de uma definição aberta:
 - **Pinos:** ordem (botões *up*/*dn*, dentro das entradas e das saídas) e nomes (até 12 bytes).
 - **Modelo:** **Box** (caixa automática dimensionada pelos pinos, nomes dos pinos por dentro e nome ao centro) ou **DIL 8/14/16/18/20/24/28** com o número de cada pino (*Auto-assign* preenche os que faltam; os pinos do pacote sem sinal aparecem como *stubs* curtos), com **pré-visualização ao vivo**.
 - ***Datasheet*** (texto/Markdown, até 64 KiB) e ficheiro de *datasheet* opcional.
+- **Exportar:** *Export .bwmacro…* (formato próprio, com as dependências) e **Export as Digital Works macro…** (um `.dwm` do Digital Works 3.0.5 cuja interface são as *tags*; num modelo DIL os pinos seguem a ordem DIL). A exportação para o Digital Works perde os nomes dos pinos (as *tags* mostram o número), o texto do *datasheet* (fica só o caminho do ficheiro) e o *link*, e copia as macros aninhadas para dentro de cada instância. Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
 - As alterações ficam num rascunho e aplicam-se com **Apply** (um único `DefineMacro`). Com mais de uma instância aparece o aviso de que a alteração afeta todas.
 
 ### Abrir o ficheiro de *datasheet*

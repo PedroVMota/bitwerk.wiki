@@ -4,8 +4,9 @@
 |---|---|---|
 | `.bitwerk` | Projeto (RON, versão atual **5**) | `bw_io` (`lib.rs`) |
 | `.bwmacro` | Uma macro com todas as dependências (versão atual **2**) | `bw_io::bwmacro` |
-| `.map` | Conteúdo de uma memória (texto, versão 1; lê também o binário do Digital Works) | `bw_io::memmap` |
-| `.dwm` / `.dwt` | Circuito / *template* do Digital Works (só leitura, importação) | `bw_io::dwm` |
+| `.map` | Conteúdo de uma memória (texto, versão 1; lê e grava também o binário do Digital Works) | `bw_io::memmap` |
+| `.dwm` | Circuito ou macro do Digital Works: importação e **exportação** (com perdas; versão 34 ao gravar) | `bw_io::dwm` |
+| `.dwt` | *Template* do Digital Works (só leitura) | `bw_io::dwm` |
 
 Todos os ficheiros são tratados como **entrada hostil**: tamanho limitado antes e durante a leitura, profundidade de recursão do RON limitada (64), contagens de objetos limitadas e validação estrutural completa antes de qualquer dado chegar à aplicação. **Nada de um ficheiro é executado.** Ver [[Segurança|Seguranca]].
 
@@ -65,7 +66,7 @@ Instâncias de macros escrevem-se `kind: Macro((3))` (só o id; a forma é recal
 
 ### Gravação
 
-A gravação é **atómica**: escreve um ficheiro temporário na mesma pasta e faz `rename`.
+A gravação é **atómica**: escreve um ficheiro temporário na mesma pasta e faz `rename`. O mesmo vale para os `.dwm` exportados e os `.map` (texto ou binário).
 
 ## Macro `.bwmacro`
 
@@ -88,6 +89,16 @@ Uma definição com todas as definições que usa embutidas:
 ## Mapa de memória `.map`
 
 Ver [[Memória|Memoria]] para o formato de texto `bitwerk-map 1` e para os `.map` binários do Digital Works.
+
+## Exportação para o Digital Works (`.dwm`)
+
+O `.dwm` é um formato de **saída** com perdas, não um formato de gravação do documento: *Save As…* com `.dwm`, *Export as Digital Works 3.0.5 (.dwm)…*, *Export as Digital Works macro…* e `--export-dwm` escrevem uma cópia e o documento continua ligado ao seu `.bitwerk`.
+
+- `bw_io::dwm::export_project` / `export_circuit` / `export_macro` devolvem os bytes e um `ExportReport`; `memmap::save_dw_path` grava o `.map` binário.
+- O escritor (`dwm/writer.rs`) usa os mesmos programas de campos por classe que o leitor e verifica os mesmos limites; os bytes são relidos antes de serem gravados.
+- Uma hierarquia que, com as macros copiadas por instância, passe os 2 milhões de objetos é recusada.
+
+Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
 
 ## Limites
 
@@ -113,4 +124,5 @@ Ver [[Memória|Memoria]] para o formato de texto `bitwerk-map 1` e para os `.map
 ## Ver também
 
 - [[Importação do Digital Works|Importacao-do-Digital-Works]] — formato `.dwm`.
+- [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]] — gravar `.dwm` e `.map` binários.
 - [[Testes e qualidade|Testes-e-Qualidade]] — *fixtures* e testes de ida e volta.

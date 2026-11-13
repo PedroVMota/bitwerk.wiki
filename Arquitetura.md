@@ -9,8 +9,8 @@ O bitwerk é um *workspace* Cargo (edição 2024, *resolver* 3) com cinco *crate
 | `bw-core` | **Modelo** do circuito: ids, componentes, pinos, grafo de fios, macros (definições, *tags*, instâncias, tabela de definições), anotações, conteúdo das memórias, `Edit`/`Applied`. Só dados (serde), sem I/O, *threads* nem renderização. As invariantes são validadas na construção, em cada edição **e** na desserialização (`#[serde(try_from)]`). | `serde`, `thiserror` |
 | `bw-sim` | **Motor de simulação**: achatamento da hierarquia (`flatten.rs`), compilação para uma *netlist* plana em *struct-of-arrays* (CSR para o *fan-out* e para os condutores de cada rede), avaliação orientada a eventos com quatro estados (`logic.rs`, `netlist.rs`) e a *thread* do simulador (`engine.rs`). | `bw-core`, `crossbeam-channel`, `arc-swap` |
 | `bw-render` | **Renderizador** wgpu (Metal): câmara, cena com *slots* estáveis + R-tree, *pipelines* instanciadas, *culling* na GPU, atlas de símbolos ANSI/IEC (`symbols/`), *shaders* WGSL (`src/shaders/`). Independente do *toolkit*. | `bw-core`, `bw-io`, `wgpu`, `glam`, `bytemuck`, `rstar` |
-| `bw-io` | **Ficheiros**: projeto RON v5 e migrações, `.bwmacro`, biblioteca de peças, `.map`, validação dos *links* de *datasheet*, importação do Digital Works (`dwm/reader.rs`, `dwm/convert.rs`). | `bw-core`, `serde`, `ron` |
-| `bw-app` | **Aplicação** eframe/egui: painéis, *canvas*, ferramentas, menu nativo (muda), diálogos nativos (rfd), Parts Centre, janela de memória, hierarquia, importação, teste de carga e medição. Também o binário `bw-icon`. | todos |
+| `bw-io` | **Ficheiros**: projeto RON v5 e migrações, `.bwmacro`, biblioteca de peças, `.map`, validação dos *links* de *datasheet*, importação e exportação do Digital Works (`dwm/reader.rs` lê o *stream* de objetos, `dwm/convert.rs` constrói o modelo, `dwm/export.rs` constrói o grafo de objetos a partir do modelo e `dwm/writer.rs` escreve-o com os mesmos programas de campos por classe do leitor; ver [Exportação para o Digital Works](Exportacao-para-o-Digital-Works)). | `bw-core`, `serde`, `ron` |
+| `bw-app` | **Aplicação** eframe/egui: painéis, *canvas*, ferramentas, menu nativo (muda), diálogos nativos (rfd), Parts Centre, janela de memória, hierarquia, importação e exportação do Digital Works (`dwimport.rs`, `dwexport.rs`), teste de carga e medição. Também o binário `bw-icon`. | todos |
 | `fuzz/` | *Workspace* separado com os alvos `cargo-fuzz`. | `bw-io` |
 
 ```mermaid
@@ -35,6 +35,7 @@ graph LR
 | **`bw-scene`** | Constrói a cena inteira (instâncias + R-tree) ao abrir um ficheiro, criar um circuito novo, gerar o teste de carga ou compactar; liberta cenas antigas. Pedidos coalescidos (só o mais recente é construído). As edições normais **não** passam por aqui. |
 | Gerador do teste de carga | Curta duração. |
 | `bw-dw-import` / `bw-dw-folder` | Curta duração: importação de um `.dwm` e de uma pasta (com progresso e *flag* de cancelamento). |
+| `bw-dw-export` | Curta duração: exportação para o Digital Works (construção do grafo, escrita, releitura de verificação, gravação atómica) sobre um `Arc` do circuito; o resultado volta por canal e a UI recolhe-o em O(1) por frame. Uma de cada vez. |
 
 ```
                     comandos (crossbeam, sem bloqueio)
@@ -108,13 +109,14 @@ bitwerk/
 ├── Makefile
 ├── crates/
 │   ├── bw-core/          # modelo (+ tests/wiring.rs)
-│   ├── bw-sim/           # motor (+ tests: sim, components, macros, library, dwm)
+│   ├── bw-sim/           # motor (+ tests: sim, components, macros, library, dwm, dwm_export)
 │   ├── bw-render/        # renderizador (+ shaders WGSL, símbolos, testes GPU)
 │   ├── bw-io/            # ficheiros, library/*.bwmacro, src/dwm, tests/fixtures
 │   └── bw-app/           # aplicação eframe (+ bin/bw-icon.rs)
 ├── assets/               # AppIcon.icns, AppIcon-256.png, Info.plist
 ├── examples/             # half-adder, all-components, flipflops-memory, bus-contention, macros-demo
 ├── docs/dwm/             # formato .dwm / .dwt / .map e cobertura
-├── tools/dwm_parse.py    # parser Python de referência
+├── tools/dwm_parse.py    # parser Python de referência (também lê as exportações nos testes)
+├── LICENSE-MIT, LICENSE-APACHE
 └── fuzz/                 # cargo-fuzz (workspace separado)
 ```

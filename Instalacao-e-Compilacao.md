@@ -25,7 +25,7 @@ O renderizador exige wgpu sobre Metal; a aplicação recusa arrancar sem ele ("b
 | `lint` | `cargo clippy --workspace --all-targets -- -D warnings` | Clippy (*pedantic*) com avisos como erros. |
 | `fmt` / `fmt-check` | `cargo fmt --all [-- --check]` | Formatação. |
 | `audit` | `cargo deny check` | *Advisories*, licenças, *bans* e fontes (requer `cargo-deny`). |
-| `fuzz` | `cargo +nightly fuzz run …` | Os quatro alvos de *fuzzing*, 5 minutos cada. |
+| `fuzz` | `cargo +nightly fuzz run …` | Os cinco alvos de *fuzzing*, 5 minutos cada. |
 | `fuzz-check` | `cargo check --manifest-path fuzz/Cargo.toml` | Só compila o *crate* de *fuzzing* (em stable). |
 | `bench` | `cargo test --release -p bw-render --test gpu_smoke -- --ignored --nocapture` | Medição *headless* do custo por frame com 100k objetos. |
 | `sweep` | `cargo run --release -p bw-app -- --stress --sweep` | Medição automática de ≈20 s na app (abre uma janela). |

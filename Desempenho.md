@@ -91,6 +91,12 @@ Todas as compilações correm na *thread* do simulador, sem efeito nos frames.
 
 `Micro 5.dwm` (5,1 MB, 408 mil objetos) importa em ≈143 ms; importar a pasta inteira do pacote para a biblioteca demora ≈1,5 s.
 
+### Exportação para o Digital Works
+
+- `Micro 5.dwm` (408 mil objetos) exporta em **≈125 ms** (construção do grafo, escrita e releitura de verificação).
+- A exportação corre numa *thread* própria (`bw-dw-export`) com uma cópia partilhada (`Arc`) do circuito, por isso não afeta os frames; o relatório mostra o tempo de cada exportação.
+- O teste `stress_circuit_exports` (`bw-io/tests/dwm_export.rs`) exporta o teste de carga com 20 mil componentes e imprime o tempo (`--nocapture`); não há valor de referência registado.
+
 ## Como medir
 
 ```sh

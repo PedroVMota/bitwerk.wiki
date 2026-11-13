@@ -107,13 +107,23 @@ As teclas só atuam quando nenhum campo de texto tem o foco.
 | Menu | Itens |
 |---|---|
 | **bitwerk** | About, Hide, Hide Others, Quit |
-| **File** | New, Open…, Save, Save As…, Import Digital Works…, Import Digital Works Folder to Library… |
+| **File** | New, Open…, Save, Save As…, Import Digital Works…, Import Digital Works Folder to Library…, Export as Digital Works 3.0.5 (.dwm)… |
 | **View** | ANSI Symbols (distinctive shapes), IEC Symbols (rectangular) |
 | **Circuit** | Run, Stop, Pause / Resume, Step, Unit Delay Simulation, Sequential Simulation (Digital Works Compatible) |
 | **Macro** | Create Macro from Selection…, New Macro, Edit Macro, Up One Level, Parts Centre, Import .bwmacro… |
 | **Debug** | Spawn Stress Test (100k components), Spawn Macro Stress Test (2 500 nested cells), Continuous Repaint |
 
 Abrir, criar ou importar com alterações por gravar pede confirmação (*Discard* / *Cancel*).
+
+### Gravar e exportar
+
+- **Save** (⌘S) grava o projeto no ficheiro dele; sem ficheiro, faz *Save As…*.
+- **Save As…** (⇧⌘S; sem menu nativo, há também um botão *Save As…* na barra de simulação) tem dois formatos no diálogo: **bitwerk project** (o predefinido) e **Digital Works 3.0.5 (.dwm, lossy export)**. Escolher `.dwm` **exporta uma cópia**: o documento continua ligado ao seu `.bitwerk`, as alterações por gravar continuam por gravar e a barra de estado diz isso.
+- **Export as Digital Works 3.0.5 (.dwm)…** pede logo um `.dwm`.
+- A exportação corre numa *thread* própria e no fim abre a janela **Digital Works export**: o que foi escrito (contagens, cópias de macros), as notas em *Dropped*, *Warnings* e *Approximations*, e **Copy as text**.
+- Nas propriedades de uma macro há **Export as Digital Works macro…**; na janela Memory Contents, *Save…* oferece o `.map` de texto do bitwerk ou o `.map` binário do Digital Works.
+
+Ver [[Exportação para o Digital Works|Exportacao-para-o-Digital-Works]].
 
 ## Estilos de símbolos
 
